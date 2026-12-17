@@ -256,6 +256,7 @@ $(document).ready(() => {
 
   toggleCorpGrouping();
   document.getElementById('chars').addEventListener('paste', handlePaste);
+  document.getElementById('submit-names')?.addEventListener('click', sendNames);
 
   const nameList = document.getElementById('name-list');
   if (nameList) {

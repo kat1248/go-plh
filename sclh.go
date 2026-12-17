@@ -150,7 +150,7 @@ func main() {
 	checkESIConnectivity()
 
 	mux := http.NewServeMux()
-	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	mux.Handle("/static/", noCache(http.StripPrefix("/static/", http.FileServer(http.Dir("static")))))
 	mux.Handle("/images/", http.StripPrefix("/images/", http.FileServer(http.Dir("images"))))
 	mux.HandleFunc("/info", serveData)
 	mux.HandleFunc("/", defaultHandler)
@@ -224,6 +224,16 @@ func main() {
 	}()
 
 	waitForShutdown(ctx, server)
+}
+
+// noCache makes browsers revalidate static assets on every load, so a deploy
+// never leaves them running a stale script against fresh HTML. Unchanged files
+// still come back as a cheap 304 via Last-Modified.
+func noCache(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache")
+		next.ServeHTTP(w, r)
+	})
 }
 
 func faviconHandler(w http.ResponseWriter, r *http.Request) {
